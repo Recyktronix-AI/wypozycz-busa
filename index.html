@@ -57,7 +57,9 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.25s}
   .card:hover{transform:translateY(-4px);border-color:var(--amber)}
-  .card .thumb{height:170px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#1c2a40,#24344f)}
+  .card .thumb{height:170px;overflow:hidden;position:relative;background:#141c2b}
+  .card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .thumb .emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px}
   .card .body{padding:20px}
   .card h3{font-size:19px;margin-bottom:6px}
   .card .specs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
@@ -265,14 +267,16 @@
 
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+const NOTIFY_EMAIL = "TWOJ-EMAIL@TU.pl"; // <- podmień na email właścicielki/klienta (FormSubmit wyśle tam rezerwacje)
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/" + NOTIFY_EMAIL;
 const FLEET = [
-  {id:1,name:"Fiat Ducato 10m³",cat:"dost",icon:"🚐",specs:["10 m³","do 3,5 t","Euro 6","kat. B"],price:280,kaucja:800},
-  {id:2,name:"Iveco Daily 12m³ z windą",cat:"dostwin",icon:"🚚",specs:["12 m³","winda 500 kg","Euro 6","kat. B"],price:340,kaucja:1000},
-  {id:3,name:"Mercedes Sprinter 14m³",cat:"dost",icon:"🚐",specs:["14 m³","dł. 3,9 m","Tempomat","kat. B"],price:310,kaucja:900},
-  {id:4,name:"MAN TGE kontener 18m³",cat:"dost",icon:"🚚",specs:["18 m³","kontener zamykany","Euro 6","kat. B"],price:390,kaucja:1200},
-  {id:5,name:"Bus osobowy 8+1",cat:"osob",icon:"🚌",specs:["8+1 miejsc","klimatyzacja","bagażnik","kat. B"],price:420,kaucja:1500},
-  {id:6,name:"Toyota Corolla 1.8 Hybrid",cat:"auto",icon:"🚗",specs:["hybryda","5-drzwiowy","CarPlay","kat. B"],price:180,kaucja:600},
-  {id:7,name:"Autolaweta + winda",cat:"laweta",icon:"🚛",specs:["do 3,5 t","winda","zabezpieczenia"],price:null,kaucja:2000},
+  {id:1,name:"Fiat Ducato 10m³",cat:"dost",img:"assets/veh-ducato.webp",specs:["10 m³","do 3,5 t","Euro 6","kat. B"],price:280,kaucja:800},
+  {id:2,name:"Iveco Daily 12m³ z windą",cat:"dostwin",img:"assets/veh-daily.webp",specs:["12 m³","winda 500 kg","Euro 6","kat. B"],price:340,kaucja:1000},
+  {id:3,name:"Mercedes Sprinter 14m³",cat:"dost",img:"assets/veh-sprinter.webp",specs:["14 m³","dł. 3,9 m","Tempomat","kat. B"],price:310,kaucja:900},
+  {id:4,name:"MAN TGE kontener 18m³",cat:"dost",img:"assets/veh-man.webp",specs:["18 m³","kontener zamykany","Euro 6","kat. B"],price:390,kaucja:1200},
+  {id:5,name:"Bus osobowy 8+1",cat:"osob",img:"assets/veh-bus.webp",specs:["8+1 miejsc","klimatyzacja","bagażnik","kat. B"],price:420,kaucja:1500},
+  {id:6,name:"Toyota Corolla 1.8 Hybrid",cat:"auto",img:"assets/veh-corolla.webp",specs:["hybryda","5-drzwiowy","CarPlay","kat. B"],price:180,kaucja:600},
+  {id:7,name:"Autolaweta + winda",cat:"laweta",img:"assets/veh-laweta.webp",specs:["do 3,5 t","winda","zabezpieczenia"],price:null,kaucja:2000},
 ];
 const CATS = {"":"Wszystkie",dost:"Dostawcze",dostwin:"Z windą",osob:"Osobowe",auto:"Auta osobowe",laweta:"Autolaweta"};
 let activeCat = "";
@@ -289,7 +293,7 @@ function renderFleet(){
   fleetEl.innerHTML='';
   FLEET.filter(v=>!activeCat||v.cat===activeCat).forEach(v=>{
     const d=document.createElement('div');d.className='card';
-    d.innerHTML=`<div class="thumb">${v.icon}</div><div class="body">
+    d.innerHTML=`<div class="thumb"><img src="${v.img}" alt="${v.name}" loading="lazy"><span class="emoji">${v.icon||''}</span></div><div class="body">
       <h3>${v.name}</h3>
       <div class="specs">${v.specs.map(s=>`<span>${s}</span>`).join('')}</div>
       <div class="price">${v.price?`<b>${v.price} zł</b><small>/ doba</small>`:`<b>Wycena</b><small>ind. na tel.</small>`}</div>
@@ -322,7 +326,9 @@ document.getElementById('bookForm').addEventListener('submit',e=>{
   const v=FLEET.find(x=>x.id==sel.value),d=days();
   const rec={date:new Date().toISOString(),vehicle:v.name,from:from.value,to:to.value,days:d,name:document.getElementById('fName').value,phone:document.getElementById('fPhone').value,email:document.getElementById('fEmail').value,branch:document.getElementById('fBranch').value,note:document.getElementById('fNote').value};
   const all=JSON.parse(localStorage.getItem('wb_res')||'[]');all.push(rec);localStorage.setItem('wb_res',JSON.stringify(all));
-  const txt=encodeURIComponent(`Nowa rezerwacja Wypożycz-Busa:\nPojazd: ${rec.vehicle}\nTermin: ${rec.from} → ${rec.to} (${d} dni)\nImię: ${rec.name}\nTel: ${rec.phone}\nEmail: ${rec.email}\nOddział: ${rec.branch}\nUwagi: ${rec.note||'-'}`);
+  const summary=`Pojazd: ${rec.vehicle} | Termin: ${rec.from} → ${rec.to} (${d} dni) | Imię: ${rec.name} | Tel: ${rec.phone} | Email: ${rec.email || '-'} | Oddział: ${rec.branch} | Uwagi: ${rec.note||'-'}`;
+  fetch(FORMSUBMIT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Nowa rezerwacja Wypożycz-Busa',name:rec.name,phone:rec.phone,email:rec.email||'-',vehicle:rec.vehicle,od:rec.from,do:rec.to,dni:d,oddzial:rec.branch,uwagi:rec.note||'-',message:summary})}).catch(()=>{});
+  const txt=encodeURIComponent(`Nowa rezerwacja Wypożycz-Busa:\n${summary}`);
   document.getElementById('msgOk').textContent=`Rezerwacja przyjęta — ${rec.vehicle}, ${rec.from} → ${rec.to}. Potwierdzenie wyślemy na ${rec.phone}${rec.email?' i '+rec.email:''}. Dziękujemy!`;
   document.getElementById('msgOk').style.display='block';document.getElementById('msgErr').style.display='none';
   e.target.reset();est.classList.remove('show');
