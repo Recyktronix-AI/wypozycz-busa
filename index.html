@@ -291,7 +291,7 @@ const V = {
 };
 const CATS = [
   ["osobowe","Busy osobowe"],["dostawcze","Busy dostawcze"],["samochody","Samochody osobowe"],
-  ["kontener","Z kontenerem"],["winda","Z windą"],["plandeka","Z plandeką"],["tanie","Tanie busy"]
+  ["kontener","Z kontenerem"],["winda","Z windą"],["plandeka","Z plandeką"]
 ];
 const FLEET = [
   {id:1,cat:"osobowe",img:V.van,name:"Mercedes-Benz Vito 114 CDI Tourer",specs:["9 miejsc","automat","klimatyzacja"],price:280},
@@ -316,16 +316,10 @@ const FLEET = [
   {id:20,cat:"samochody",img:V.auto,name:"Mercedes AMG GLC 43",specs:["automat","benzyna"],price:null},
   {id:21,cat:"kontener",img:V.kont,name:"Iveco 35S15 kontener",specs:["skrzyniowy","zamykany"],price:300},
   {id:22,cat:"kontener",img:V.kont,name:"Volkswagen Crafter kontener",specs:["skrzyniowy"],price:300},
-  {id:23,cat:"kontener",img:V.sprinter,name:"Mercedes Sprinter kontener",specs:["skrzyniowy"],price:300},
-  {id:24,cat:"kontener",img:V.ducato,name:"Fiat Ducato kontener",specs:["skrzyniowy"],price:300},
   {id:25,cat:"winda",img:V.kont,name:"Iveco Daily z windą",specs:["winda","rozładunek"],price:320},
   {id:26,cat:"winda",img:V.sprinter,name:"Citroën Jumper z windą",specs:["winda"],price:320},
-  {id:27,cat:"winda",img:V.sprinter,name:"Mercedes Sprinter 519CDI",specs:["winda","automat"],price:320},
-  {id:28,cat:"plandeka",img:V.ducato,name:"Fiat Ducato Maxi 8 palet",specs:["plandeka","8 palet"],price:300},
-  {id:29,cat:"plandeka",img:V.kont,name:"Iveco Daily 50C15 10 palet",specs:["plandeka","10 palet"],price:410},
-  {id:30,cat:"tanie",img:V.dost,name:"Iveco Daily (tanie busy)",specs:["ekonomiczny"],price:300},
-  {id:31,cat:"tanie",img:V.dost,name:"Iveco Daily L4H3",specs:["ekonomiczny"],price:300},
-  {id:32,cat:"tanie",img:V.ducato,name:"Fiat Ducato (tanie busy)",specs:["ekonomiczny"],price:300},
+  {id:28,cat:"plandeka",img:V.ducato,name:"Fiat Ducato Maxi z plandeką",specs:["plandeka","8 palet"],price:300},
+  {id:29,cat:"plandeka",img:V.kont,name:"Iveco Daily 50C15 z plandeką",specs:["plandeka","10 palet"],price:410},
 ];
 const CATNAME = Object.fromEntries(CATS);
 let activeCat = "";
