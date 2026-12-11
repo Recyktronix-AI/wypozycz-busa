@@ -1,4 +1,4 @@
-const CACHE = 'wb-v2';
+const CACHE = 'wb-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './assets/Gdansk-3209566349.jpg', './assets/lechia-gdansk-1065893278.jpg',
   './assets/00291-Gdańsk-dźwigi-stoczniowe-500x333-1551365712.jpg',

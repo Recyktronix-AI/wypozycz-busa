@@ -1,7 +1,7 @@
 {
-  "name": "Wypożycz-Busa — wypożyczalnia aut i busów",
+  "name": "Wypożycz-Busa — busy i auta na wynajem",
   "short_name": "Wypożycz-Busa",
-  "description": "Rezerwacja aut i busów online — Gdańsk i Pruszcz Gdański",
+  "description": "Wypożyczalnia busów i samochodów — Gdańsk, Pruszcz Gdański, Trójmiasto",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
