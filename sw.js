@@ -1,6 +1,5 @@
-const CACHE = 'wb-v6';
+const CACHE = 'wb-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-  './assets/gdansk-collage.webp','./assets/gdansk-2.jpg',
   './assets/veh-ducato.webp','./assets/veh-sprinter.webp','./assets/veh-minivan.webp','./assets/veh-man.webp',
   './assets/veh-bus.webp','./assets/veh-corolla.webp','./assets/veh-silver.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
