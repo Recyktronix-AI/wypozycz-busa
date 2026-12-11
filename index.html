@@ -319,6 +319,27 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
   document.getElementById('scr-'+b.dataset.t).classList.add('on');
 });
+const chCss=document.createElement('style');chCss.textContent='#wb-chat-btn{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:var(--amber);border:none;cursor:pointer;font-size:24px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:9999}#wb-chat{position:fixed;right:20px;bottom:88px;width:330px;max-width:calc(100vw - 40px);height:460px;max-height:70vh;background:var(--card);border:1px solid var(--line);border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:9999;font-family:inherit}#wb-chat.on{display:flex}#wb-chat .hd{background:var(--bg);color:#fff;padding:14px 16px;font-weight:700;font-size:14px}#wb-chat .ms{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}#wb-chat .m{max-width:85%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap}#wb-chat .me{align-self:flex-end;background:var(--amber);color:#111}#wb-chat .ai{align-self:flex-start;background:var(--bg2);color:var(--txt);border:1px solid var(--line)}#wb-chat .ft{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg2)}#wb-chat input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:#fff;padding:10px;font-size:13px;outline:none}#wb-chat button.send{background:var(--amber);border:none;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;color:#111}';
+document.head.appendChild(chCss);
+const chBtn=document.createElement('button');chBtn.id='wb-chat-btn';chBtn.textContent='\u{1F4AC}';chBtn.setAttribute('aria-label','Czat AI');document.body.appendChild(chBtn);
+const chBox=document.createElement('div');chBox.id='wb-chat';chBox.innerHTML='<div class="hd">Wypożycz-Busa — Asystent AI</div><div class="ms" id="wb-ms"></div><div class="ft"><input id="wb-in" placeholder="Zapytaj o busy, ceny, rezerwację..." autocomplete="off"><button class="send" id="wb-send">Wyślij</button></div>';
+document.body.appendChild(chBox);
+const chMs=chBox.querySelector('#wb-ms'),chIn=chBox.querySelector('#wb-in');
+function chAdd(who,txt){const d=document.createElement('div');d.className='m '+(who==='me'?'me':'ai');d.textContent=txt;chMs.appendChild(d);chMs.scrollTop=chMs.scrollHeight}
+chAdd('ai','Cześć! Jestem asystentem wypożyczalni Wypożycz-Busa z Gdańska. Pytaj o busy, dostawki, ceny, rezerwacje — chętnie pomogę.');
+chBtn.onclick=()=>chBox.classList.toggle('on');
+async function chSend(){
+  const q=chIn.value.trim();if(!q)return;chIn.value='';chAdd('me',q);chAdd('ai','...');
+  try{
+    const pr='Jesteś asystentem wypożyczalni Wypożycz-Busa (Gdańsk, Pruszcz). Odpowiadaj ZAWSZE po polsku, krótko i konkretnie, na pytania o wypożyczenie busów, dostaw, aut, ceny (od 180 zl/doba), rezerwacje, kaucję, dostawę w Europę. Jeśli pytanie jest poza tematem, grzecznie wróć do oferty. Na końcu zawsze możesz zasugerować telefon +48 601 66 22 00 lub email info@wypozycz-busa.com.pl. Pytanie klienta: '+q;
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(pr));
+    const t=await r.text();
+    chMs.lastChild.textContent=t||'Przepraszam, spróbuj ponownie.';
+  }catch(e){chMs.lastChild.textContent='Błąd połączenia — zadzwoń: +48 601 66 22 00'}
+  chMs.scrollTop=chMs.scrollHeight;
+}
+chBox.querySelector('#wb-send').onclick=chSend;
+chIn.addEventListener('keydown',e=>{if(e.key==='Enter')chSend()});
 </script>
 </body>
 </html>
